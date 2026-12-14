@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Livros Disponíveis</h1>
+    <a href="/">Adicionar livro</a>
+    <div class="books-container">
+        {{#each books}}
+            <div>
+                - {{this.id}} - <span class="bold"><a href="/books/{{this.id}}"> {{this.title}}</a></span>
+                - {{this.pageqty}} páginas
+            </div>
+        {{/each}}
+    </div>
+</body>
+</html>

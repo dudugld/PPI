@@ -1,51 +1,111 @@
-const express = require('express');
-const { engine } = require('express-handlebars');
+const express = require('express')
+const exphbs = require('express-handlebars')
+const mysql = require('mysql2')
+const port = 3000
 
-const app = express();
-const PORT = 3000;
+const app = express()
 
-app.engine('handlebars', engine());
-app.set('view engine', 'handlebars');
-app.set('views', './views');
+app.engine('handlebars', exphbs.engine())
+app.set('view engine', 'handlebars')
+app.use(express.static('public'))
+app.use(express.urlencoded({
+    extended: true
+}))
+app.use(express.json())
 
-app.use(express.static('public'));
 
-const produtos = [
-  {
-    id: 1,
-    nome: 'Notebook Gamer',
-    preco: 4500.00,
-    descricao: 'Notebook de alta performance com placa de vídeo dedicada e 16GB RAM.'
-  },
-  {
-    id: 2,
-    nome: 'Smartphone Pro',
-    preco: 3200.00,
-    descricao: 'Smartphone com tela AMOLED de 120Hz e câmera tripla de 108MP.'
-  },
-  {
-    id: 3,
-    nome: 'Fone de Ouvido Bluetooth',
-    preco: 250.00,
-    descricao: 'Fone sem fio com cancelamento ativo de ruído e bateria de até 30h.'
-  }
-];
+app.get('/', (req,res)=>{
+    res.render('home')
+})
 
-app.get('/', (req, res) => {
-  res.render('produtos', { produtos });
-});
+app.post('/books/insertbook', (req,res)=>{
+    const title = req.body.title
+    const pageqty = req.body.pageqty
 
-app.get('/produto/:id', (req, res) => {
-  const produtoId = parseInt(req.params.id, 10);
-  const produto = produtos.find(p => p.id === produtoId);
+   const sql =  `INSERT INTO Books(title, pageqty) VALUES ('${title}', '${pageqty}')`
+    conn.query(sql, (err)=>{
+        console.log(err)
+    })
+    res.redirect('/books')
+})
 
-  if (produto) {
-    res.render('detalhe', { produto });
-  } else {
-    res.status(404).send('Produto não encontrado');
-  }
-});
+app.get('/books', (req,res)=>{
+    const sql = `SELECT * FROM Books`
+    
+    conn.query(sql, (err, data)=>{
+        if(err){
+            console.log(err)}
+        const books = data
+        res.render('books', {books})
+    })
 
-app.listen(PORT, () => {
-  console.log(`Servidor rodando na porta http://localhost:${PORT}`);
-});
+})
+
+app.get('/books/:id', (req,res)=>{
+    const id = req.params.id
+    const sql = `SELECT * FROM books WHERE id = ${id}`
+
+    conn.query(sql, (err, data)=>{
+        if(err){
+            console.log(err)
+        }
+        const book = data[0]
+
+        res.render('book', {book})
+    })
+
+})
+
+app.get('/books/edit/:id', (req,res)=>{
+    const id = req.params.id
+    const sql = `SELECT * FROM Books WHERE id=${id}`
+
+    conn.query(sql, (err,data)=>{
+        const book = data[0]
+        res.render('editbook', book)
+    })
+})
+
+app.post('/books/updatebook', (req,res)=>{
+    const id = req.body.id
+    const title = req.body.title
+    const pageqty = req.body.pageqty
+
+    const sql = `UPDATE Books SET title = '${title}', pageqty = '${pageqty}' WHERE id = '${id}'`
+
+    conn.query(sql, (err)=>{
+        if(err){
+            console.log(err)
+        }
+        res.redirect('/books')
+    })
+})
+
+app.post('/books/remove/:id', (req,res)=>{
+    const id = req.params.id
+    const sql = `DELETE FROM BOOKS Where id=${id}`
+
+    conn.query(sql, (err)=>{
+        if(err){
+            console.log(err)
+        }
+        res.redirect('/books')
+    })
+})
+
+
+const conn = mysql.createConnection({
+    host: 'localhost',
+    user: 'root',
+    password: 'mysql',
+    database: 'bd_livros_4M'
+})
+
+conn.connect((err)=>{
+    if(err){
+        console.log(err)
+    }
+    app.listen(port, ()=>{
+        console.log(`O servidor está rodando na porta ${port}`)
+    })
+})
